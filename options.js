@@ -50,9 +50,11 @@ async function onTestClick() {
   testResult.className = "test-result";
   testResult.textContent = "Gemini'ye bağlanılıyor...";
   try {
+    const startedAt = Date.now();
     const answer = await askGemini(apiKey, "Tek kelimeyle Türkçe selam ver.");
+    const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
     testResult.className = "test-result ok";
-    testResult.textContent = "Bağlantı başarılı. Gemini dedi ki: " + answer;
+    testResult.textContent = `Bağlantı başarılı (${seconds} sn). Gemini dedi ki: ` + answer;
   } catch (error) {
     testResult.className = "test-result error";
     testResult.textContent = "Hata: " + error.message;
