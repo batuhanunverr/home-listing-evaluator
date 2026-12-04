@@ -1,0 +1,55 @@
+# Ev İlanı Değerlendirici
+
+Sahibinden'deki bir satılık konut ilanını, **senin belirlediğin kriterlere** göre yapay zekâ ile puanlayan bir Chrome eklentisi (Manifest V3, saf JavaScript, derleme adımı yok).
+
+Bir öğrenme projesi olarak yazıldı. Resmi bir ürün değildir ve sahibinden.com ile bir bağlantısı yoktur.
+
+## Ne yapar?
+
+1. Açık ilan sayfasından fiyat, konum, ilan bilgileri, özellikler, yakın çevre ve demografik bilgileri okur.
+2. Bunları, ayarlardan belirlediğin kriterlerle (fiyat/değer, deprem riski, ulaşım, sosyal çevre...) Gemini'ye gönderir.
+3. Her kriter için 0-10 puan, kısa gerekçe ve **güven düzeyi** döndürür. Genel puanı kriter önemlerine göre kod hesaplar.
+
+## Kurulum
+
+1. Repoyu indir:
+   ```bash
+   git clone https://github.com/batuhanunverr/home-listing-evaluator
+   ```
+2. Chrome'da `chrome://extensions` aç, sağ üstten **Geliştirici modu**nu aç.
+3. **Paketlenmemiş öğe yükle** ile klonladığın klasörü seç.
+4. [Google AI Studio](https://aistudio.google.com/apikey)'dan bir Gemini API anahtarı al.
+5. Eklenti ikonundaki **⚙️** ile ayarları aç, anahtarı yapıştırıp **Kaydet**'e bas.
+6. **Modelleri listele** ile bir model seç (adında `flash-lite` geçenler genelde hızlıdır), **Bağlantıyı test et** ile doğrula.
+7. Bir Sahibinden ilan sayfası aç, sayfayı yenile, eklenti ikonundan **İlanı değerlendir**'e bas.
+
+Aynı ayar sayfasından her kriterin önemini 0-10 arasında değiştirebilirsin. 0 verdiğin kriter hiç sorulmaz.
+
+## Gizlilik ve güvenlik
+
+- **API anahtarın kodda ya da bu repoda yoktur.** Sadece kendi tarayıcının `chrome.storage.local` alanında, şifrelenmemiş olarak durur. Paylaşılan bir bilgisayarda kullanma.
+- Butona bastığında ilan verisi ve kriterlerin **Google'ın Gemini API'sine** gönderilir. Başka bir sunucu yoktur.
+- İlan metni güvenilmeyen bir kaynaktan gelir. Prompt, içindeki talimatları yok saymasını söyler ama bu mutlak bir koruma değildir.
+
+## Sınırlar
+
+- **Puanlar yapay zekâ tahminidir.** Deprem dayanıklılığı ve gerçek piyasa fiyatı bu verilerle bilinemez. Karar vermeden önce zemin etüdü, yapı denetim belgesi ve emlak uzmanı görüşü al. Her kriterdeki *güven* değeri bunu yansıtmaya çalışır.
+- Sahibinden sayfa yapısını değiştirirse veri okuma bozulabilir (`content.js` içindeki seçiciler güncellenmelidir).
+- Sitenin kullanım şartlarını kontrol etmek sana aittir. Eklenti yalnızca senin açtığın sayfayı, senin tıklamanla okur.
+
+## Dosyalar
+
+| Dosya | Görevi |
+|---|---|
+| `manifest.json` | Eklentinin kimliği, izinleri |
+| `content.js` | İlan sayfasından veri okur |
+| `popup.html` / `popup.css` / `popup.js` | Eklenti penceresi ve sonuç ekranı |
+| `options.html` / `options.css` / `options.js` | Kriter ve API anahtarı ayarları |
+| `criteria.js` | Kriter listesi ve ağırlıkların kaydı |
+| `settings.js` | API anahtarı ve model seçiminin kaydı |
+| `gemini.js` | Gemini ile konuşan tek dosya |
+| `scoring.js` | Prompt kurma, cevabı doğrulama, genel puan hesabı |
+
+## Lisans
+
+[MIT](LICENSE)
