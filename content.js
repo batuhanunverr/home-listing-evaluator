@@ -85,7 +85,49 @@ function getCoordinates() {
   return { lat: Number(map.dataset.lat), lon: Number(map.dataset.lon) };
 }
 
-function extractListing() {
+// Resolves true as soon as an element matching the selector exists in the page,
+// or false if it still does not exist after timeoutMs.
+function waitForElement(selector, timeoutMs) {
+  return new Promise((resolve) => {
+    if (document.querySelector(selector)) {
+      resolve(true);
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      if (document.querySelector(selector)) {
+        observer.disconnect();
+        clearTimeout(timer);
+        resolve(true);
+      }
+    });
+    const timer = setTimeout(() => {
+      observer.disconnect();
+      resolve(false);
+    }, timeoutMs);
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+}
+
+// Nearby places and demographics are only loaded when the user opens the
+// "Konumu ve Bölge Bilgisi" tab, so we open it for them and wait for the cards.
+async function loadLocationData() {
+  const locationTabLink = document.querySelector("#harita a");
+  if (!locationTabLink) return;
+
+  const previousTabLink = document.querySelector(".classifiedDetailTabs li.active a");
+  locationTabLink.click();
+
+  await waitForElement(".map-nearby__card", 5000);
+  await waitForElement(".map-demog__card", 5000);
+
+  // Put the user back on the tab they were looking at.
+  if (previousTabLink && previousTabLink !== locationTabLink) {
+    previousTabLink.click();
+  }
+}
+
+async function extractListing() {
+  await loadLocationData();
   return {
     title: document.title,
     price: getText(".classifiedPriceValue"),
@@ -101,7 +143,8 @@ function extractListing() {
 
 // The popup asks for the data when the user clicks the button.
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === "EXTRACT_LISTING") {
-    sendResponse({ ok: true, listing: extractListing() });
-  }
+  if (message.type !== "EXTRACT_LISTING") return;
+
+  extractListing().then((listing) => sendResponse({ ok: true, listing }));
+  return true; // tells Chrome we will call sendResponse later (asynchronously)
 });
