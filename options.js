@@ -5,12 +5,38 @@ const resetButton = document.getElementById("resetButton");
 let weights = {};
 let savedMessageTimer;
 
+const apiKeyInput = document.getElementById("apiKeyInput");
+const keyStatus = document.getElementById("keyStatus");
+
 resetButton.addEventListener("click", onResetClick);
+document.getElementById("saveKeyButton").addEventListener("click", onSaveKeyClick);
+document.getElementById("clearKeyButton").addEventListener("click", onClearKeyClick);
 init();
 
 async function init() {
   weights = await loadWeights();
   renderRows();
+  showKeyStatus(await loadApiKey());
+}
+
+// We never put the saved key back into the input; we only say whether one exists.
+function showKeyStatus(apiKey) {
+  keyStatus.textContent = apiKey ? "A key is saved ✓" : "No key saved yet.";
+  keyStatus.className = "key-status" + (apiKey ? " ok" : "");
+}
+
+async function onSaveKeyClick() {
+  const apiKey = apiKeyInput.value.trim();
+  if (!apiKey) return;
+  await saveApiKey(apiKey);
+  apiKeyInput.value = "";
+  showKeyStatus(apiKey);
+}
+
+async function onClearKeyClick() {
+  await clearApiKey();
+  apiKeyInput.value = "";
+  showKeyStatus("");
 }
 
 function renderRows() {

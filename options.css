@@ -58,3 +58,32 @@ body {
 }
 .secondary-button:hover { background: var(--background); }
 .saved-message { font-size: 13px; font-weight: 600; color: var(--success); }
+
+.section-title { margin: 24px 0 8px; font-size: 14px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.key-card { padding: 16px 20px; margin-bottom: 4px; }
+.key-card .section-title { margin-top: 0; }
+.section-hint { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.section-hint a { color: var(--accent); }
+.key-row { display: flex; gap: 8px; }
+.key-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.key-row input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.primary-button {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.primary-button:hover { background: #4338ca; }
+.key-status { min-height: 18px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.key-status.ok { color: var(--success); font-weight: 600; }

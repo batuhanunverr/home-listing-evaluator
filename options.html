@@ -12,6 +12,21 @@
       <p>Set how much each topic matters to you. 0 means ignore it, 10 means it is critical.</p>
     </header>
 
+    <section class="card key-card">
+      <h2 class="section-title">AI connection</h2>
+      <p class="section-hint">
+        Paste your Gemini API key. It is stored only in this browser.
+        Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+      </p>
+      <div class="key-row">
+        <input id="apiKeyInput" type="password" autocomplete="off" placeholder="API key">
+        <button id="saveKeyButton" class="primary-button">Save</button>
+        <button id="clearKeyButton" class="secondary-button">Remove</button>
+      </div>
+      <p id="keyStatus" class="key-status"></p>
+    </section>
+
+    <h2 class="section-title">Criteria</h2>
     <section id="criteriaList" class="card"></section>
 
     <footer class="actions">
@@ -21,6 +36,7 @@
   </main>
 
   <script src="criteria.js"></script>
+  <script src="settings.js"></script>
   <script src="options.js"></script>
 </body>
 </html>
