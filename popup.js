@@ -119,9 +119,61 @@ function renderResult(listing, evaluation, weights, saved) {
     buildSummaryCard(listing),
     buildScoreCard(evaluation, weights),
     ...evaluation.scores.map((item) => buildCriterionCard(item, weights)),
+    ...(hasEarthquakeCriteria(evaluation) ? [buildGroundCard(listing)] : []),
     buildDataCard(listing)
   );
   resultElement.hidden = false;
+}
+
+function hasEarthquakeCriteria(evaluation) {
+  return evaluation.scores.some((item) => item.id === "earthquakeRisk" || item.id === "buildingCodeCompliance");
+}
+
+// We cannot get reliable ground data (Vs30, soil class) for a single building automatically,
+// and we do not let the AI guess it. So we point the user to the real sources instead.
+function buildGroundCard(listing) {
+  const card = element("div", "card");
+  card.append(
+    element("h2", "card-title", "Zemin bilgisi: kendin kontrol et"),
+    element("p", "reason", "Bu konutun zemin (Vs30 / zemin sınıfı) bilgisini otomatik bulamıyoruz ve yapay zekâya tahmin ettirmiyoruz. Aşağıdaki kaynaklara bakabilirsin.")
+  );
+
+  const links = element("ul", "link-list");
+  const addLink = (text, href) => {
+    const link = element("a", "", text);
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const item = element("li");
+    item.append(link);
+    links.append(item);
+  };
+
+  if (listing.coordinates) {
+    const { lat, lon } = listing.coordinates;
+    const coordinateText = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+    const row = element("div", "row");
+    const copyButton = element("button", "link-button", "Kopyala");
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(coordinateText);
+        copyButton.textContent = "Kopyalandı ✓";
+      } catch {
+        copyButton.textContent = "Kopyalanamadı";
+      }
+    });
+    row.append(element("span", "", "Koordinat: " + coordinateText), copyButton);
+    card.append(row);
+    addLink("Konumu Google Haritalar'da aç", `https://www.google.com/maps?q=${lat},${lon}`);
+  }
+  addLink("AFAD Deprem Tehlike Haritası (koordinatı girerek sorgula)", "https://tdth.afad.gov.tr");
+  addLink("USGS Vs30 haritası (tahmini, ~1 km çözünürlük)", "https://earthquake.usgs.gov/data/vs30");
+  card.append(links);
+
+  card.append(
+    element("p", "disclaimer", "Asıl güvenilir bilgi bu parselin zemin etüdü raporu ve yapı denetim belgesidir. Satıcıdan ya da belediyeden isteyebilirsin. Haritalar bölgesel göstergedir, tek bir binanın zeminini kesin söylemez.")
+  );
+  return card;
 }
 
 // Tells the user this result came from storage, and lets them ask the AI again.
