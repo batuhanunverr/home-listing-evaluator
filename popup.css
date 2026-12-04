@@ -10,6 +10,9 @@
   --warning-text: #92400e;
   --error-bg: #fee2e2;
   --error-text: #991b1b;
+  --good: #059669;
+  --medium: #d97706;
+  --bad: #dc2626;
 }
 
 * { box-sizing: border-box; }
@@ -119,3 +122,27 @@ body {
 .row:first-of-type { border-top: 0; }
 .row span:last-child { font-weight: 600; }
 .row .missing { color: var(--warning-text); }
+
+.score-card { text-align: center; }
+.overall { display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+.overall-number { font-size: 48px; font-weight: 800; line-height: 1; }
+.overall-max { font-size: 16px; color: var(--muted); }
+.overall.good .overall-number { color: var(--good); }
+.overall.medium .overall-number { color: var(--medium); }
+.overall.bad .overall-number { color: var(--bad); }
+.summary { margin: 12px 0 0; font-size: 14px; line-height: 1.5; text-align: left; }
+.disclaimer { margin: 12px 0 0; padding-top: 10px; font-size: 11px; line-height: 1.5; text-align: left; color: var(--muted); border-top: 1px solid var(--border); }
+
+.criterion-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.criterion-name { margin: 0; font-size: 14px; font-weight: 650; }
+.badge { min-width: 30px; padding: 2px 8px; font-size: 13px; font-weight: 700; text-align: center; color: #fff; border-radius: 999px; }
+.badge.good, .bar-fill.good { background: var(--good); }
+.badge.medium, .bar-fill.medium { background: var(--medium); }
+.badge.bad, .bar-fill.bad { background: var(--bad); }
+.bar { height: 6px; margin: 10px 0; background: var(--background); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; }
+.reason { margin: 0; font-size: 13px; line-height: 1.5; }
+.card .chips { margin-top: 10px; }
+
+.data-details summary { margin: 0; cursor: pointer; }
+.data-details[open] summary { margin-bottom: 10px; }

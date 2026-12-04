@@ -3,7 +3,7 @@
 
 const API_KEY_STORAGE_KEY = "geminiApiKey";
 const MODEL_STORAGE_KEY = "geminiModel";
-const DEFAULT_GEMINI_MODEL = "gemini-flash-latest";
+const DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest";
 
 async function loadApiKey() {
   const stored = await chrome.storage.local.get(API_KEY_STORAGE_KEY);

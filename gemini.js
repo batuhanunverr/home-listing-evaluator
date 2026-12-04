@@ -1,7 +1,7 @@
 // The only file that knows how to talk to Gemini.
 // If we switch to another AI provider later, only this file changes.
 
-const GEMINI_TIMEOUT_MS = 30000;
+const GEMINI_TIMEOUT_MS = 60000;
 const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/";
 
 // Sends one request to the Gemini API and returns the parsed JSON.
@@ -36,9 +36,11 @@ async function geminiRequest(path, apiKey, body) {
 }
 
 // Sends one prompt to the given model and returns the answer text.
-async function askGemini(apiKey, model, prompt) {
+// With { json: true } we ask Gemini to answer with valid JSON only.
+async function askGemini(apiKey, model, prompt, { json = false } = {}) {
   const data = await geminiRequest(`models/${model}:generateContent`, apiKey, {
     contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: json ? { responseMimeType: "application/json" } : {},
   });
 
   const parts = data?.candidates?.[0]?.content?.parts ?? [];
