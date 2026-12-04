@@ -2,5 +2,8 @@
   "manifest_version": 3,
   "name": "Home Listing Evaluator",
   "version": "0.1.0",
-  "description": "Scores Sahibinden home listings against your own criteria using AI."
+  "description": "Scores Sahibinden home listings against your own criteria using AI.",
+  "action": {
+    "default_popup": "popup.html"
+  }
 }
