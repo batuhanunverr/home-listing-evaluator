@@ -3,6 +3,11 @@
   "name": "Home Listing Evaluator",
   "version": "0.1.0",
   "description": "Scores Sahibinden home listings against your own criteria using AI.",
+  "permissions": ["storage"],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "action": {
     "default_popup": "popup.html"
   },

@@ -3,6 +3,7 @@ const statusElement = document.getElementById("status");
 const resultElement = document.getElementById("result");
 
 evaluateButton.addEventListener("click", onEvaluateClick);
+document.getElementById("settingsButton").addEventListener("click", () => chrome.runtime.openOptionsPage());
 
 async function onEvaluateClick() {
   evaluateButton.disabled = true;
