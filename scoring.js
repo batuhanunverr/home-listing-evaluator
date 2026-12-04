@@ -1,6 +1,8 @@
 // Builds the prompt for the AI and turns its answer into scores.
 // Pure functions: no Chrome or network calls in here, so they are easy to test.
 
+// Bump this whenever buildPrompt changes, so saved evaluations made with the old prompt are not reused.
+const PROMPT_VERSION = 1;
 const MAX_DESCRIPTION_LENGTH = 1500;
 const CONFIDENCE_LEVELS = ["low", "medium", "high"];
 

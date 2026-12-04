@@ -37,6 +37,17 @@
     <h2 class="section-title">Kriterler</h2>
     <section id="criteriaList" class="card"></section>
 
+    <h2 class="section-title">Kayıtlı değerlendirmeler</h2>
+    <section class="card key-card">
+      <p class="section-hint">
+        Değerlendirdiğin ilanlar bu tarayıcıda saklanır, aynı ilan için yapay zekâya tekrar gidilmez.
+      </p>
+      <div class="key-row">
+        <span id="savedCount" class="saved-count"></span>
+        <button id="clearSavedButton" class="secondary-button">Tümünü sil</button>
+      </div>
+    </section>
+
     <footer class="actions">
       <button id="resetButton" class="secondary-button">Varsayılana dön</button>
       <span id="savedMessage" class="saved-message" hidden>Kaydedildi ✓</span>
@@ -45,6 +56,7 @@
 
   <script src="criteria.js"></script>
   <script src="settings.js"></script>
+  <script src="cache.js"></script>
   <script src="gemini.js"></script>
   <script src="options.js"></script>
 </body>

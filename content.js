@@ -126,9 +126,19 @@ async function loadLocationData() {
   }
 }
 
+// The listing number identifies a listing. The page has it in #classifiedId;
+// as a fallback we read it from the address (".../ilan/some-title-1349884736/detay").
+function getListingId() {
+  const fromPage = document.querySelector("#classifiedId")?.dataset.classifiedid;
+  if (fromPage) return fromPage;
+  const fromUrl = location.pathname.match(/-(\d{6,})(?:\/|$)/);
+  return fromUrl ? fromUrl[1] : null;
+}
+
 async function extractListing() {
   await loadLocationData();
   return {
+    id: getListingId(),
     title: document.title,
     price: getText(".classifiedPriceValue"),
     location: getLocationParts(),
@@ -143,8 +153,14 @@ async function extractListing() {
 
 // The popup asks for the data when the user clicks the button.
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type !== "EXTRACT_LISTING") return;
+  // Cheap question: no tab clicking, answers immediately. Lets the popup check its saved results first.
+  if (message.type === "GET_LISTING_KEY") {
+    sendResponse({ ok: true, id: getListingId(), price: getText(".classifiedPriceValue") });
+    return;
+  }
 
-  extractListing().then((listing) => sendResponse({ ok: true, listing }));
-  return true; // tells Chrome we will call sendResponse later (asynchronously)
+  if (message.type === "EXTRACT_LISTING") {
+    extractListing().then((listing) => sendResponse({ ok: true, listing }));
+    return true; // tells Chrome we will call sendResponse later (asynchronously)
+  }
 });

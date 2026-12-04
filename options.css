@@ -100,5 +100,6 @@ body {
   border-radius: 8px;
   background: var(--surface);
 }
+.saved-count { flex: 1; align-self: center; font-size: 14px; }
 .key-status { min-height: 18px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .key-status.ok { color: var(--success); font-weight: 600; }

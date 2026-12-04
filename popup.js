@@ -2,14 +2,15 @@ const evaluateButton = document.getElementById("evaluateButton");
 const statusElement = document.getElementById("status");
 const resultElement = document.getElementById("result");
 
-evaluateButton.addEventListener("click", onEvaluateClick);
+evaluateButton.addEventListener("click", () => runEvaluation({ force: false }));
 document.getElementById("settingsButton").addEventListener("click", () => chrome.runtime.openOptionsPage());
 
-async function onEvaluateClick() {
+// force: true skips the saved result and asks the AI again.
+async function runEvaluation({ force }) {
   evaluateButton.disabled = true;
   resultElement.hidden = true;
   try {
-    await evaluateCurrentListing();
+    await evaluateCurrentListing(force);
   } catch (error) {
     showStatus("Hata: " + error.message, "error");
   } finally {
@@ -17,13 +18,7 @@ async function onEvaluateClick() {
   }
 }
 
-async function evaluateCurrentListing() {
-  const apiKey = await loadApiKey();
-  if (!apiKey) {
-    showStatus("Önce ayarlardan (⚙️) Gemini API anahtarını kaydet.", "error");
-    return;
-  }
-
+async function evaluateCurrentListing(force) {
   const weights = await loadWeights();
   const activeCriteria = CRITERIA.filter((criterion) => weights[criterion.id] > 0);
   if (activeCriteria.length === 0) {
@@ -31,10 +26,35 @@ async function evaluateCurrentListing() {
     return;
   }
 
+  // Step 1: a cheap question to the page. Which listing is this, and what is its price now?
   showStatus("İlan okunuyor...", "");
-  const response = await requestListing();
-  if (!response || !response.ok) {
+  const key = await askPage("GET_LISTING_KEY");
+  if (!key || !key.ok) {
     showStatus("Bir Sahibinden ilan sayfası aç, sayfayı yenile ve tekrar dene.", "error");
+    return;
+  }
+
+  // Step 2: did we already evaluate this exact listing? Then no AI call is needed.
+  if (!force && key.id) {
+    const saved = await loadSavedEvaluation(key.id);
+    if (canReuseEvaluation(saved, key.price, activeCriteria)) {
+      hideStatus();
+      renderResult(saved.listing, visibleEvaluation(saved.evaluation, weights), weights, saved);
+      return;
+    }
+  }
+
+  // Step 3: no usable saved result, do the full evaluation.
+  const apiKey = await loadApiKey();
+  if (!apiKey) {
+    showStatus("Önce ayarlardan (⚙️) Gemini API anahtarını kaydet.", "error");
+    return;
+  }
+
+  showStatus("İlan detayları okunuyor...", "");
+  const response = await askPage("EXTRACT_LISTING");
+  if (!response || !response.ok) {
+    showStatus("İlan okunamadı. Sayfayı yenile ve tekrar dene.", "error");
     return;
   }
 
@@ -43,15 +63,31 @@ async function evaluateCurrentListing() {
   const answer = await askGemini(apiKey, model, buildPrompt(response.listing, activeCriteria), { json: true });
   const evaluation = parseEvaluation(answer, activeCriteria);
 
+  if (response.listing.id) {
+    await saveEvaluation(response.listing.id, {
+      evaluation,
+      listing: response.listing,
+      price: response.listing.price,
+      model,
+      evaluatedAt: Date.now(),
+      promptVersion: PROMPT_VERSION,
+    });
+  }
+
   hideStatus();
-  renderResult(response.listing, evaluation, weights);
+  renderResult(response.listing, evaluation, weights, null);
 }
 
-// Asks the content script running in the active tab for the listing data.
-async function requestListing() {
+// A saved evaluation may contain criteria the user has since switched off (weight 0). Hide those.
+function visibleEvaluation(evaluation, weights) {
+  return { ...evaluation, scores: evaluation.scores.filter((item) => weights[item.id] > 0) };
+}
+
+// Sends a message to the content script running in the active tab.
+async function askPage(type) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   try {
-    return await chrome.tabs.sendMessage(tab.id, { type: "EXTRACT_LISTING" });
+    return await chrome.tabs.sendMessage(tab.id, { type });
   } catch {
     // No content script in this tab (not a listing page, or page not refreshed).
     return null;
@@ -77,14 +113,26 @@ function element(tag, className, text) {
   return node;
 }
 
-function renderResult(listing, evaluation, weights) {
+function renderResult(listing, evaluation, weights, saved) {
   resultElement.replaceChildren(
+    ...(saved ? [buildSavedBanner(saved)] : []),
     buildSummaryCard(listing),
     buildScoreCard(evaluation, weights),
     ...evaluation.scores.map((item) => buildCriterionCard(item, weights)),
     buildDataCard(listing)
   );
   resultElement.hidden = false;
+}
+
+// Tells the user this result came from storage, and lets them ask the AI again.
+function buildSavedBanner(saved) {
+  const when = new Date(saved.evaluatedAt).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+  const banner = element("div", "saved-banner");
+  const text = element("span", "", `Kayıtlı sonuç · ${when}`);
+  const refresh = element("button", "link-button", "Yeniden değerlendir");
+  refresh.addEventListener("click", () => runEvaluation({ force: true }));
+  banner.append(text, refresh);
+  return banner;
 }
 
 // 7 and above is good, 4-6 is middling, below 4 is bad.

@@ -9,6 +9,7 @@ Bir öğrenme projesi olarak yazıldı. Resmi bir ürün değildir ve sahibinden
 1. Açık ilan sayfasından fiyat, konum, ilan bilgileri, özellikler, yakın çevre ve demografik bilgileri okur.
 2. Bunları, ayarlardan belirlediğin kriterlerle (fiyat/değer, deprem riski, ulaşım, sosyal çevre...) Gemini'ye gönderir.
 3. Her kriter için 0-10 puan, kısa gerekçe ve **güven düzeyi** döndürür. Genel puanı kriter önemlerine göre kod hesaplar.
+4. Sonucu ilan numarasıyla tarayıcında kaydeder. Aynı ilanı tekrar açtığında yapay zekâya gitmeden kayıttan gösterir. Fiyat değişirse, yeni bir kriteri açarsan ya da **Yeniden değerlendir**'e basarsan tekrar sorar. Sadece kriter önemlerini değiştirirsen genel puan yeniden hesaplanır, yapay zekâya gidilmez.
 
 ## Kurulum
 
@@ -29,6 +30,7 @@ Aynı ayar sayfasından her kriterin önemini 0-10 arasında değiştirebilirsin
 
 - **API anahtarın kodda ya da bu repoda yoktur.** Sadece kendi tarayıcının `chrome.storage.local` alanında, şifrelenmemiş olarak durur. Paylaşılan bir bilgisayarda kullanma.
 - Butona bastığında ilan verisi ve kriterlerin **Google'ın Gemini API'sine** gönderilir. Başka bir sunucu yoktur.
+- Değerlendirdiğin ilanlar (ilan verisi ve puanlar) sadece bu tarayıcıda saklanır. Ayarlar sayfasından tümünü silebilirsin.
 - İlan metni güvenilmeyen bir kaynaktan gelir. Prompt, içindeki talimatları yok saymasını söyler ama bu mutlak bir koruma değildir.
 
 ## Sınırlar
@@ -47,6 +49,7 @@ Aynı ayar sayfasından her kriterin önemini 0-10 arasında değiştirebilirsin
 | `options.html` / `options.css` / `options.js` | Kriter ve API anahtarı ayarları |
 | `criteria.js` | Kriter listesi ve ağırlıkların kaydı |
 | `settings.js` | API anahtarı ve model seçiminin kaydı |
+| `cache.js` | Değerlendirilen ilanların kaydı ve yeniden kullanım kuralları |
 | `gemini.js` | Gemini ile konuşan tek dosya |
 | `scoring.js` | Prompt kurma, cevabı doğrulama, genel puan hesabı |
 

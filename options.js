@@ -15,6 +15,7 @@ const modelSelect = document.getElementById("modelSelect");
 const modelStatus = document.getElementById("modelStatus");
 
 document.getElementById("testButton").addEventListener("click", onTestClick);
+document.getElementById("clearSavedButton").addEventListener("click", onClearSavedClick);
 document.getElementById("listModelsButton").addEventListener("click", onListModelsClick);
 modelSelect.addEventListener("change", () => saveModel(modelSelect.value));
 init();
@@ -24,6 +25,19 @@ async function init() {
   renderRows();
   showKeyStatus(await loadApiKey());
   setModelOptions([], await loadModel());
+  await refreshSavedCount();
+}
+
+async function refreshSavedCount() {
+  const count = await countSavedEvaluations();
+  document.getElementById("savedCount").textContent =
+    count === 0 ? "Kayıtlı değerlendirme yok." : `${count} ilanın değerlendirmesi kayıtlı.`;
+}
+
+async function onClearSavedClick() {
+  if (!confirm("Kayıtlı tüm değerlendirmeler silinsin mi? Bu işlem geri alınamaz.")) return;
+  await clearSavedEvaluations();
+  await refreshSavedCount();
 }
 
 // Fills the dropdown. The saved model is always included, even before we have listed anything.

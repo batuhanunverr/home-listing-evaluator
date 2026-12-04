@@ -146,3 +146,25 @@ body {
 
 .data-details summary { margin: 0; cursor: pointer; }
 .data-details[open] summary { margin-bottom: 10px; }
+
+.saved-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #3730a3;
+  background: #eef2ff;
+  border-radius: 12px;
+}
+.link-button {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
