@@ -82,7 +82,9 @@ function getDemographics() {
 function getCoordinates() {
   const map = document.querySelector("#gmap");
   if (!map) return null;
-  return { lat: Number(map.dataset.lat), lon: Number(map.dataset.lon) };
+  const lat = Number(map.dataset.lat);
+  const lon = Number(map.dataset.lon);
+  return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null;
 }
 
 // Resolves true as soon as an element matching the selector exists in the page,

@@ -58,6 +58,9 @@ async function evaluateCurrentListing(force) {
     return;
   }
 
+  showStatus("Zemin verisi sorgulanıyor...", "");
+  response.listing.ground = await fetchGroundEstimate(response.listing.coordinates);
+
   showStatus("Yapay zekâ değerlendiriyor... (birkaç saniye sürebilir)", "");
   const model = await loadModel();
   const answer = await askGemini(apiKey, model, buildPrompt(response.listing, activeCriteria), { json: true });
@@ -118,7 +121,7 @@ function renderResult(listing, evaluation, weights, saved) {
     ...(saved ? [buildSavedBanner(saved)] : []),
     buildSummaryCard(listing),
     buildScoreCard(evaluation, weights),
-    ...evaluation.scores.map((item) => buildCriterionCard(item, weights)),
+    ...evaluation.scores.map((item) => buildCriterionCard(item, weights, listing)),
     ...(hasEarthquakeCriteria(evaluation) ? [buildGroundCard(listing)] : []),
     buildDataCard(listing)
   );
@@ -134,8 +137,10 @@ function hasEarthquakeCriteria(evaluation) {
 function buildGroundCard(listing) {
   const card = element("div", "card");
   card.append(
-    element("h2", "card-title", "Zemin bilgisi: kendin kontrol et"),
-    element("p", "reason", "Bu konutun zemin (Vs30 / zemin sınıfı) bilgisini otomatik bulamıyoruz ve yapay zekâya tahmin ettirmiyoruz. Aşağıdaki kaynaklara bakabilirsin.")
+    element("h2", "card-title", "Zemin bilgisi"),
+    element("p", "reason", listing.ground
+      ? `Tahmini Vs30 ≈ ${listing.ground.vs30} m/s, yani TBDY 2018'e göre kabaca ${listing.ground.soilClass} sınıfı. Bu, USGS'in topografik eğimden türettiği, yaklaşık 1 km çözünürlüklü bir tahmindir. Ölçüm değildir ve tek bir binanın zeminini göstermez.`
+      : "Bu konum için zemin (Vs30) tahmini alınamadı ve yapay zekâya zemin tahmini yaptırmıyoruz. Aşağıdaki kaynaklara bakabilirsin.")
   );
 
   const links = element("ul", "link-list");
@@ -211,7 +216,7 @@ function buildScoreCard(evaluation, weights) {
   return card;
 }
 
-function buildCriterionCard(item, weights) {
+function buildCriterionCard(item, weights, listing) {
   const card = element("div", "card");
 
   const header = element("div", "criterion-header");
@@ -230,6 +235,10 @@ function buildCriterionCard(item, weights) {
     element("span", "chip", "Önem: " + weights[item.id] + "/10"),
     element("span", "chip", "Güven: " + CONFIDENCE_LABELS[item.confidence])
   );
+  // The ground estimate is shown inside the earthquake risk card, where it matters.
+  if (item.id === "earthquakeRisk" && listing.ground) {
+    meta.append(element("span", "chip chip-ground", `Zemin: ${listing.ground.soilClass} civarı (Vs30 ≈ ${listing.ground.vs30} m/s)`));
+  }
 
   card.append(header, bar, element("p", "reason", item.reason), meta);
   return card;

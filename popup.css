@@ -144,6 +144,7 @@ body {
 .reason { margin: 0; font-size: 13px; line-height: 1.5; }
 .card .chips { margin-top: 10px; }
 
+.chip-ground { color: #3730a3; background: #eef2ff; }
 .link-list { margin: 10px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.8; }
 .link-list a { color: var(--accent); }
 .data-details summary { margin: 0; cursor: pointer; }

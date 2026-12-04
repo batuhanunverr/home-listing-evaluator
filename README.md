@@ -36,7 +36,7 @@ Aynı ayar sayfasından her kriterin önemini 0-10 arasında değiştirebilirsin
 ## Sınırlar
 
 - **Puanlar yapay zekâ tahminidir.** Deprem dayanıklılığı ve gerçek piyasa fiyatı bu verilerle bilinemez. Karar vermeden önce zemin etüdü, yapı denetim belgesi ve emlak uzmanı görüşü al. Her kriterdeki *güven* değeri bunu yansıtmaya çalışır.
-- **Zemin verisi (Vs30, zemin sınıfı) otomatik çekilmez ve yapay zekâya tahmin ettirilmez.** Güvenilir, belgelenmiş bir veri kaynağı bulunamadığı için eklenti bunun yerine seni AFAD ve USGS kaynaklarına yönlendirir. Gerçek bilgi için parselin zemin etüdü raporu gerekir.
+- **Zemin bilgisi bir tahmindir.** Eklenti ilan koordinatı için USGS'in herkese açık Global Vs30 servisinden bir Vs30 tahmini çeker (topografik eğimden türetilmiş, yaklaşık 1 km çözünürlük, ölçüm değil) ve TBDY 2018 zemin sınıfına (ZA-ZE) kabaca çevirir. Bu, tek bir binanın zeminini göstermez. Gerçek bilgi için parselin zemin etüdü raporu gerekir. Servis cevap vermezse zemin verisi yok sayılır ve yapay zekâ bunu bilir.
 - Sahibinden sayfa yapısını değiştirirse veri okuma bozulabilir (`content.js` içindeki seçiciler güncellenmelidir).
 - Sitenin kullanım şartlarını kontrol etmek sana aittir. Eklenti yalnızca senin açtığın sayfayı, senin tıklamanla okur.
 
@@ -52,6 +52,7 @@ Aynı ayar sayfasından her kriterin önemini 0-10 arasında değiştirebilirsin
 | `settings.js` | API anahtarı ve model seçiminin kaydı |
 | `cache.js` | Değerlendirilen ilanların kaydı ve yeniden kullanım kuralları |
 | `gemini.js` | Gemini ile konuşan tek dosya |
+| `ground.js` | USGS'ten tahmini Vs30 çeker, zemin sınıfına çevirir |
 | `scoring.js` | Prompt kurma, cevabı doğrulama, genel puan hesabı |
 
 ## Lisans

@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "description": "Sahibinden ev ilanlarını kendi kriterlerine göre yapay zekâ ile puanlar.",
   "permissions": ["storage"],
-  "host_permissions": ["https://generativelanguage.googleapis.com/*"],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "https://earthquake.usgs.gov/*"
+  ],
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
