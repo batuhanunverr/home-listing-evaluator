@@ -11,6 +11,7 @@ const keyStatus = document.getElementById("keyStatus");
 resetButton.addEventListener("click", onResetClick);
 document.getElementById("saveKeyButton").addEventListener("click", onSaveKeyClick);
 document.getElementById("clearKeyButton").addEventListener("click", onClearKeyClick);
+document.getElementById("testButton").addEventListener("click", onTestClick);
 init();
 
 async function init() {
@@ -31,6 +32,33 @@ async function onSaveKeyClick() {
   await saveApiKey(apiKey);
   apiKeyInput.value = "";
   showKeyStatus(apiKey);
+}
+
+async function onTestClick() {
+  const testButton = document.getElementById("testButton");
+  const testResult = document.getElementById("testResult");
+
+  const apiKey = await loadApiKey();
+  testResult.hidden = false;
+  if (!apiKey) {
+    testResult.className = "test-result error";
+    testResult.textContent = "Önce bir API anahtarı kaydet.";
+    return;
+  }
+
+  testButton.disabled = true;
+  testResult.className = "test-result";
+  testResult.textContent = "Gemini'ye bağlanılıyor...";
+  try {
+    const answer = await askGemini(apiKey, "Tek kelimeyle Türkçe selam ver.");
+    testResult.className = "test-result ok";
+    testResult.textContent = "Bağlantı başarılı. Gemini dedi ki: " + answer;
+  } catch (error) {
+    testResult.className = "test-result error";
+    testResult.textContent = "Hata: " + error.message;
+  } finally {
+    testButton.disabled = false;
+  }
 }
 
 async function onClearKeyClick() {
