@@ -99,4 +99,9 @@ function extractListing() {
   };
 }
 
-console.log("[Home Listing Evaluator] extracted listing:", extractListing());
+// The popup asks for the data when the user clicks the button.
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === "EXTRACT_LISTING") {
+    sendResponse({ ok: true, listing: extractListing() });
+  }
+});

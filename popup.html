@@ -3,9 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <title>Home Listing Evaluator</title>
+  <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <h1>Home Listing Evaluator</h1>
-  <p>Hello! The popup works.</p>
+  <header class="header">
+    <div class="logo">🏠</div>
+    <div>
+      <h1>Home Listing Evaluator</h1>
+      <p>AI-powered listing scoring</p>
+    </div>
+  </header>
+
+  <main class="content">
+    <button id="evaluateButton" class="primary-button">Read this listing</button>
+    <p id="status" class="status" hidden></p>
+    <section id="result" class="result" hidden></section>
+  </main>
+
+  <script src="popup.js"></script>
 </body>
 </html>
