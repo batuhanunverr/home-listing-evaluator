@@ -4,13 +4,13 @@ const STORAGE_KEY = "criteriaWeights";
 
 // weight: 0 = ignore this criterion, 10 = extremely important to me.
 const CRITERIA = [
-  { id: "price", label: "Price / value", description: "Is the price fair for the size and the area?", defaultWeight: 7 },
-  { id: "earthquakeRisk", label: "Earthquake risk", description: "Building age, zone and location risk.", defaultWeight: 10 },
-  { id: "buildingCodeCompliance", label: "Earthquake code compliance", description: "Estimated from the building age (pre-2000, 2007, 2018 codes).", defaultWeight: 9 },
-  { id: "transportation", label: "Transportation", description: "Metro, bus stops, main roads and airport distance.", defaultWeight: 6 },
-  { id: "socialEnvironment", label: "Social environment", description: "Schools, hospitals, markets, parks and shopping.", defaultWeight: 6 },
-  { id: "livingQuality", label: "Living quality", description: "Site facilities, security, parking, elevator, balcony.", defaultWeight: 5 },
-  { id: "neighborhoodProfile", label: "Neighborhood profile", description: "Demographics: average age, education, population.", defaultWeight: 3 },
+  { id: "price", label: "Fiyat / değer", description: "Fiyat, metrekare ve bölgeye göre makul mü?", defaultWeight: 7 },
+  { id: "earthquakeRisk", label: "Deprem riski", description: "Bina yaşı, bölge ve konum riski.", defaultWeight: 10 },
+  { id: "buildingCodeCompliance", label: "Deprem yönetmeliği uyumu", description: "Bina yaşından tahmin edilir (2000 öncesi, 2007 ve 2018 yönetmelikleri).", defaultWeight: 9 },
+  { id: "transportation", label: "Ulaşım", description: "Metro, otobüs durakları, ana yollar ve havalimanı mesafesi.", defaultWeight: 6 },
+  { id: "socialEnvironment", label: "Sosyal çevre", description: "Okul, hastane, market, park ve alışveriş merkezleri.", defaultWeight: 6 },
+  { id: "livingQuality", label: "Yaşam kalitesi", description: "Site olanakları, güvenlik, otopark, asansör, balkon.", defaultWeight: 5 },
+  { id: "neighborhoodProfile", label: "Mahalle profili", description: "Demografik veriler: ortalama yaş, eğitim, nüfus.", defaultWeight: 3 },
 ];
 
 // Returns { price: 7, earthquakeRisk: 10, ... }, using defaults for anything not saved yet.

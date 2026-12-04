@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Home Listing Evaluator",
+  "name": "Ev İlanı Değerlendirici",
   "version": "0.1.0",
-  "description": "Scores Sahibinden home listings against your own criteria using AI.",
+  "description": "Sahibinden ev ilanlarını kendi kriterlerine göre yapay zekâ ile puanlar.",
   "permissions": ["storage"],
   "options_ui": {
     "page": "options.html",

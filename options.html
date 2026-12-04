@@ -1,37 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <title>Criteria - Home Listing Evaluator</title>
+  <title>Kriterler - Ev İlanı Değerlendirici</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <main class="page">
     <header class="page-header">
-      <h1>Your criteria</h1>
-      <p>Set how much each topic matters to you. 0 means ignore it, 10 means it is critical.</p>
+      <h1>Kriterlerin</h1>
+      <p>Her konunun senin için ne kadar önemli olduğunu belirle. 0 yok say, 10 çok kritik demek.</p>
     </header>
 
     <section class="card key-card">
-      <h2 class="section-title">AI connection</h2>
+      <h2 class="section-title">Yapay zekâ bağlantısı</h2>
       <p class="section-hint">
-        Paste your Gemini API key. It is stored only in this browser.
-        Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+        Gemini API anahtarını yapıştır. Sadece bu tarayıcıda saklanır.
+        Anahtarı <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>'dan alabilirsin.
       </p>
       <div class="key-row">
-        <input id="apiKeyInput" type="password" autocomplete="off" placeholder="API key">
-        <button id="saveKeyButton" class="primary-button">Save</button>
-        <button id="clearKeyButton" class="secondary-button">Remove</button>
+        <input id="apiKeyInput" type="password" autocomplete="off" placeholder="API anahtarı">
+        <button id="saveKeyButton" class="primary-button">Kaydet</button>
+        <button id="clearKeyButton" class="secondary-button">Sil</button>
       </div>
       <p id="keyStatus" class="key-status"></p>
     </section>
 
-    <h2 class="section-title">Criteria</h2>
+    <h2 class="section-title">Kriterler</h2>
     <section id="criteriaList" class="card"></section>
 
     <footer class="actions">
-      <button id="resetButton" class="secondary-button">Reset to defaults</button>
-      <span id="savedMessage" class="saved-message" hidden>Saved ✓</span>
+      <button id="resetButton" class="secondary-button">Varsayılana dön</button>
+      <span id="savedMessage" class="saved-message" hidden>Kaydedildi ✓</span>
     </footer>
   </main>
 

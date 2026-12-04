@@ -8,13 +8,13 @@ document.getElementById("settingsButton").addEventListener("click", () => chrome
 async function onEvaluateClick() {
   evaluateButton.disabled = true;
   resultElement.hidden = true;
-  showStatus("Reading the listing...", "");
+  showStatus("İlan okunuyor...", "");
 
   const response = await requestListing();
 
   evaluateButton.disabled = false;
   if (!response || !response.ok) {
-    showStatus("Open a Sahibinden listing page, refresh it, then try again.", "error");
+    showStatus("Bir Sahibinden ilan sayfası aç, sayfayı yenile ve tekrar dene.", "error");
     return;
   }
 
@@ -61,7 +61,7 @@ function buildSummaryCard(listing) {
   const card = element("div", "card");
   card.append(
     element("p", "listing-title", listing.title),
-    element("p", "price", listing.price ?? "Price not found"),
+    element("p", "price", listing.price ?? "Fiyat bulunamadı"),
     element("p", "location", listing.location.join(" / "))
   );
 
@@ -80,18 +80,18 @@ function buildSummaryCard(listing) {
 // Shows how much data we collected, so we can see if something is missing.
 function buildDataCard(listing) {
   const card = element("div", "card");
-  card.append(element("h2", "card-title", "Collected data"));
+  card.append(element("h2", "card-title", "Toplanan veriler"));
 
   const rows = [
-    ["Info items", Object.keys(listing.info).length],
-    ["Feature groups", Object.keys(listing.features).length],
-    ["Nearby categories", Object.keys(listing.nearby).length],
-    ["Demographic items", Object.keys(listing.demographics).length],
-    ["Coordinates", listing.coordinates ? "Found" : 0],
+    ["İlan bilgileri", Object.keys(listing.info).length],
+    ["Özellik grupları", Object.keys(listing.features).length],
+    ["Yakın çevre kategorileri", Object.keys(listing.nearby).length],
+    ["Demografik bilgiler", Object.keys(listing.demographics).length],
+    ["Koordinat", listing.coordinates ? "Bulundu" : 0],
   ];
   for (const [label, value] of rows) {
     const row = element("div", "row");
-    const valueNode = element("span", value === 0 ? "missing" : "", value === 0 ? "Missing" : String(value));
+    const valueNode = element("span", value === 0 ? "missing" : "", value === 0 ? "Eksik" : String(value));
     row.append(element("span", "", label), valueNode);
     card.append(row);
   }

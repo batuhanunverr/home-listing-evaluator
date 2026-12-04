@@ -21,7 +21,7 @@ async function init() {
 
 // We never put the saved key back into the input; we only say whether one exists.
 function showKeyStatus(apiKey) {
-  keyStatus.textContent = apiKey ? "A key is saved ✓" : "No key saved yet.";
+  keyStatus.textContent = apiKey ? "Anahtar kaydedildi ✓" : "Henüz anahtar kaydedilmedi.";
   keyStatus.className = "key-status" + (apiKey ? " ok" : "");
 }
 
