@@ -11,13 +11,53 @@ const keyStatus = document.getElementById("keyStatus");
 resetButton.addEventListener("click", onResetClick);
 document.getElementById("saveKeyButton").addEventListener("click", onSaveKeyClick);
 document.getElementById("clearKeyButton").addEventListener("click", onClearKeyClick);
+const modelSelect = document.getElementById("modelSelect");
+const modelStatus = document.getElementById("modelStatus");
+
 document.getElementById("testButton").addEventListener("click", onTestClick);
+document.getElementById("listModelsButton").addEventListener("click", onListModelsClick);
+modelSelect.addEventListener("change", () => saveModel(modelSelect.value));
 init();
 
 async function init() {
   weights = await loadWeights();
   renderRows();
   showKeyStatus(await loadApiKey());
+  setModelOptions([], await loadModel());
+}
+
+// Fills the dropdown. The saved model is always included, even before we have listed anything.
+function setModelOptions(modelIds, selectedModel) {
+  const ids = modelIds.includes(selectedModel) ? modelIds : [selectedModel, ...modelIds];
+  modelSelect.replaceChildren(
+    ...ids.map((id) => {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = id;
+      return option;
+    })
+  );
+  modelSelect.value = selectedModel;
+}
+
+async function onListModelsClick() {
+  const apiKey = await loadApiKey();
+  if (!apiKey) {
+    modelStatus.className = "key-status";
+    modelStatus.textContent = "Önce bir API anahtarı kaydet.";
+    return;
+  }
+  modelStatus.className = "key-status";
+  modelStatus.textContent = "Modeller getiriliyor...";
+  try {
+    const modelIds = await listGeminiModels(apiKey);
+    setModelOptions(modelIds, await loadModel());
+    modelStatus.className = "key-status ok";
+    modelStatus.textContent = `${modelIds.length} model bulundu. "flash-lite" adı geçenler genelde en hızlısıdır.`;
+  } catch (error) {
+    modelStatus.className = "key-status";
+    modelStatus.textContent = "Hata: " + error.message;
+  }
 }
 
 // We never put the saved key back into the input; we only say whether one exists.
@@ -51,10 +91,11 @@ async function onTestClick() {
   testResult.textContent = "Gemini'ye bağlanılıyor...";
   try {
     const startedAt = Date.now();
-    const answer = await askGemini(apiKey, "Tek kelimeyle Türkçe selam ver.");
+    const model = await loadModel();
+    const answer = await askGemini(apiKey, model, "Tek kelimeyle Türkçe selam ver.");
     const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
     testResult.className = "test-result ok";
-    testResult.textContent = `Bağlantı başarılı (${seconds} sn). Gemini dedi ki: ` + answer;
+    testResult.textContent = `Bağlantı başarılı (${model}, ${seconds} sn). Gemini dedi ki: ` + answer;
   } catch (error) {
     testResult.className = "test-result error";
     testResult.textContent = "Hata: " + error.message;

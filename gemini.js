@@ -1,23 +1,21 @@
 // The only file that knows how to talk to Gemini.
 // If we switch to another AI provider later, only this file changes.
 
-// "-latest" is an alias that always points to the current Flash model,
-// so we don't have to chase version numbers.
-const GEMINI_MODEL = "gemini-flash-latest";
 const GEMINI_TIMEOUT_MS = 30000;
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/";
 
-// Sends one prompt to Gemini and returns the answer text. Throws an Error with a readable message on failure.
-async function askGemini(apiKey, prompt) {
+// Sends one request to the Gemini API and returns the parsed JSON.
+// Throws an Error with a readable message on any failure.
+async function geminiRequest(path, apiKey, body) {
   let response;
   try {
-    response = await fetch(GEMINI_URL, {
-      method: "POST",
+    response = await fetch(GEMINI_BASE_URL + path, {
+      method: body ? "POST" : "GET",
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": apiKey,
       },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      body: body ? JSON.stringify(body) : undefined,
       // Without this, fetch can wait forever. Aborts the request after the timeout.
       signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
     });
@@ -34,6 +32,14 @@ async function askGemini(apiKey, prompt) {
   if (!response.ok) {
     throw new Error(data?.error?.message ?? `HTTP ${response.status}`);
   }
+  return data;
+}
+
+// Sends one prompt to the given model and returns the answer text.
+async function askGemini(apiKey, model, prompt) {
+  const data = await geminiRequest(`models/${model}:generateContent`, apiKey, {
+    contents: [{ parts: [{ text: prompt }] }],
+  });
 
   const parts = data?.candidates?.[0]?.content?.parts ?? [];
   const text = parts.map((part) => part.text ?? "").join("").trim();
@@ -41,4 +47,15 @@ async function askGemini(apiKey, prompt) {
     throw new Error("Gemini boş bir cevap döndürdü.");
   }
   return text;
+}
+
+// Asks Gemini which models this API key can use for text generation.
+// Returns model ids such as "gemini-2.5-flash" (without the "models/" prefix).
+async function listGeminiModels(apiKey) {
+  const data = await geminiRequest("models?pageSize=200", apiKey);
+  return (data?.models ?? [])
+    .filter((model) => model.supportedGenerationMethods?.includes("generateContent"))
+    .map((model) => model.name.replace("models/", ""))
+    .filter((id) => id.startsWith("gemini"))
+    .sort();
 }

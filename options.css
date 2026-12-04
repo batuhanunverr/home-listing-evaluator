@@ -89,5 +89,16 @@ body {
 .test-result.ok { color: #065f46; background: #d1fae5; }
 .test-result.error { color: #991b1b; background: #fee2e2; }
 #testButton { margin-top: 12px; }
+.model-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.model-row label { font-size: 13px; font-weight: 600; }
+.model-row select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
 .key-status { min-height: 18px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .key-status.ok { color: var(--success); font-weight: 600; }
