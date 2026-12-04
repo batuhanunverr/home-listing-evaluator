@@ -5,5 +5,11 @@
   "description": "Scores Sahibinden home listings against your own criteria using AI.",
   "action": {
     "default_popup": "popup.html"
-  }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.sahibinden.com/ilan/*"],
+      "js": ["content.js"]
+    }
+  ]
 }
